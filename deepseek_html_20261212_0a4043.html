@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чек-лист выбора ОПФ аптеки — Станция 1</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --accent-2:#1d4ed8; --ok:#16a34a; --ok-bg:#e8f7ee;
+    --bad:#dc2626; --bad-bg:#fdecec; --warn:#d97706; --warn-bg:#fff7e6;
+    --line:#e5e7eb; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Segoe UI',Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg,#eef2fb 0%,#f4f6fb 100%);
+    color:var(--ink); line-height:1.55; padding:24px 12px 60px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header.hero{
+    background:linear-gradient(135deg,#2563eb,#1e40af);
+    color:#fff;border-radius:var(--radius);padding:26px 28px;margin-bottom:22px;
+    box-shadow:0 10px 30px rgba(37,99,235,.25);
+  }
+  header.hero h1{margin:0 0 6px;font-size:1.5rem}
+  header.hero p{margin:0;opacity:.9;font-size:.95rem}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px;font-size:.78rem;margin-top:10px;letter-spacing:.3px}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:22px 24px;
+    margin-bottom:20px;box-shadow:0 4px 16px rgba(15,23,42,.06);border:1px solid var(--line);
+  }
+  .card h2{margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:.9rem;font-weight:700;flex:0 0 auto;
+  }
+  .hint{color:var(--muted);font-size:.9rem;margin:2px 0 16px}
+  .q{margin:18px 0 8px;font-weight:600}
+  .options{display:grid;gap:10px;margin:8px 0 0}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:10px;cursor:pointer;transition:.15s;background:#fafbff;
+  }
+  .opt:hover{border-color:#c7d2fe;background:#f5f8ff}
+  .opt input{margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
+  .opt.selected{border-color:var(--accent);background:#eef4ff}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .feedback{
+    margin-top:12px;padding:12px 14px;border-radius:10px;font-size:.92rem;display:none;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-bg);border-left:4px solid var(--ok);color:#14532d}
+  .feedback.bad{background:var(--bad-bg);border-left:4px solid var(--bad);color:#7f1d1d}
+  .feedback.warn{background:var(--warn-bg);border-left:4px solid var(--warn);color:#78350f}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f8fafc;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td.center,th.center{text-align:center}
+  .radio-cell{white-space:nowrap;display:flex;gap:14px;justify-content:center}
+  .radio-cell label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .radio-cell input{accent-color:var(--accent)}
+  .row-correct td{background:var(--ok-bg)}
+  .row-wrong td{background:var(--bad-bg)}
+  .verdict-badge{font-size:.75rem;padding:2px 8px;border-radius:999px;font-weight:700}
+  .vb-ok{background:var(--ok);color:#fff}
+  .vb-bad{background:var(--bad);color:#fff}
+  .check-item{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fafbff;transition:.15s}
+  .check-item:hover{border-color:#c7d2fe}
+  .check-item input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto}
+  .check-item.selected{border-color:var(--accent);background:#eef4ff}
+  .check-item.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .check-item.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .btn{
+    background:var(--accent);color:#fff;border:none;padding:12px 26px;border-radius:10px;
+    font-size:1rem;font-weight:600;cursor:pointer;transition:.15s;margin-top:16px;
+  }
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+  .btn.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.secondary:hover{background:#eef4ff}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .summary{
+    background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:var(--radius);
+    padding:24px 26px;margin-top:8px;
+  }
+  .summary h2{margin:0 0 14px;font-size:1.2rem;display:flex;align-items:center;gap:10px}
+  .score-line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:.95rem}
+  .score-line:last-of-type{border-bottom:none}
+  .score-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;margin-top:14px;padding-top:14px;border-top:2px solid rgba(255,255,255,.25)}
+  .verdict{margin-top:16px;padding:14px 16px;border-radius:10px;font-weight:600;font-size:1rem}
+  .verdict.pass{background:var(--ok);color:#fff}
+  .verdict.mid{background:var(--warn);color:#fff}
+  .verdict.fail{background:var(--bad);color:#fff}
+  .legend{font-size:.82rem;color:var(--muted);margin-top:6px}
+  .red-flag{
+    background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid var(--bad);
+    padding:12px 16px;border-radius:10px;margin-top:14px;font-size:.92rem;color:#7f1d1d;
+  }
+  .note{background:#f0f9ff;border:1px solid #bae6fd;border-left:4px solid #0284c7;padding:12px 16px;border-radius:10px;margin-top:14px;font-size:.9rem;color:#075985}
+  @media (max-width:600px){
+    .radio-cell{flex-direction:column;gap:4px;align-items:center}
+    header.hero{padding:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Онлайн-тренажёр: выбор организационно-правовой формы аптеки</h1>
+    <p>Квест «Открытие аптеки» · Станция 1 «Регистрация»</p>
+    <span class="badge">3 шага · 8 баллов · моментальная проверка</span>
+  </header>
+
+  <!-- ШАГ 1 -->
+  <section class="card" id="step1">
+    <h2><span class="step-num">1</span> Разминка: кто может руководить аптекой?</h2>
+    <p class="hint">Выберите один вариант. Проверка — сразу после ответа.</p>
+
+    <div class="q">ИП Иванов И.И. не имеет фармацевтического образования, но хочет открыть аптеку и руководить ею лично. Допустимо ли это?</div>
+    <div class="options" id="q1-options">
+      <label class="opt" data-val="a"><input type="radio" name="q1" value="a"> А) Да, если есть опыт в торговле</label>
+      <label class="opt" data-val="b"><input type="radio" name="q1" value="b"> Б) Нет, это недопустимо</label>
+      <label class="opt" data-val="c"><input type="radio" name="q1" value="c"> В) Да, если наймёт провизора-заведующего</label>
+    </div>
+    <div class="feedback" id="fb1"></div>
+    <div class="red-flag" id="flag1" style="display:none">
+      ⛔ Критическая ошибка: в реальной процедуре выбор «ИП без фармобразования» ведёт к отказу в лицензии.
+    </div>
+  </section>
+
+  <!-- ШАГ 2 -->
+  <section class="card" id="step2">
+    <h2><span class="step-num">2</span> Главный чек-лист: вердикт по каждой ОПФ</h2>
+    <p class="hint">Отметьте «да/нет» для каждого варианта, затем нажмите «Проверить».</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Вариант ОПФ</th>
+          <th class="center">Можно ли для аптеки?</th>
+          <th>Обоснование (эталон)</th>
+        </tr>
+      </thead>
+      <tbody id="opf-body">
+        <tr data-row="1" data-correct="yes">
+          <td class="center">1</td>
+          <td><b>ООО «Аптека № 1»</b></td>
+          <td class="center">
+            <div class="radio-cell">
+              <label><input type="radio" name="opf1" value="yes"> да</label>
+              <label><input type="radio" name="opf1" value="no"> нет</label>
+            </div>
+          </td>
+          <td class="etalon">✅ Да. ООО — стандартная ОПФ для аптеки: несколько учредителей, руководитель — с фармобразованием.</td>
+        </tr>
+        <tr data-row="2" data-correct="no">
+          <td class="center">2</td>
+          <td><b>ИП Иванов И.И. (без фармобразования)</b></td>
+          <td class="center">
+            <div class="radio-cell">
+              <label><input type="radio" name="opf2" value="yes"> да</label>
+              <label><input type="radio" name="opf2" value="no"> нет</label>
+            </div>
+          </td>
+          <td class="etalon">❌ Нет. ИП лично руководит деятельностью; без фармобразования и сертификата — требование не выполнено. <b>Отсечён.</b></td>
+        </tr>
+        <tr data-row="3" data-correct="yes">
+          <td class="center">3</td>
+          <td><b>ИП Петрова А.А. (провизор, стаж 6 лет)</b></td>
+          <td class="center">
+            <div class="radio-cell">
+              <label><input type="radio" name="opf3" value="yes"> да</label>
+              <label><input type="radio" name="opf3" value="no"> нет</label>
+            </div>
+          </td>
+          <td class="etalon">✅ Да. Провизор с действующим сертификатом и стажем — соответствует требованиям.</td>
+        </tr>
+        <tr data-row="4" data-correct="yes">
+          <td class="center">4</td>
+          <td><b>АО «Фарм-Сеть» (несколько учредителей)</b></td>
+          <td class="center">
+            <div class="radio-cell">
+              <label><input type="radio" name="opf4" value="yes"> да</label>
+              <label><input type="radio" name="opf4" value="no"> нет</label>
+            </div>
+          </td>
+          <td class="etalon">✅ Да. АО допустимо; важно, чтобы руководитель и специалисты соответствовали лицензионным требованиям.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="actions">
+      <button class="btn" id="check-opf">Проверить шаг 2</button>
+      <span class="legend" id="opf-legend"></span>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <!-- ШАГ 3 -->
+  <section class="card" id="step3">
+    <h2><span class="step-num">3</span> Комплексный чек-лист «Готов ли пакет регистрации?»</h2>
+    <p class="hint">Отметьте документы, которые входят в пакет регистрации. Один пункт — лишний: его отмечать <b>не нужно</b>.</p>
+
+    <div id="docs-list">
+      <label class="check-item" data-doc="1" data-correct="yes"><input type="checkbox"> Устав (для ООО) / решение единственного учредителя</label>
+      <label class="check-item" data-doc="2" data-correct="yes"><input type="checkbox"> Паспорт руководителя (копия)</label>
+      <label class="check-item" data-doc="3" data-correct="yes"><input type="checkbox"> Квитанция об уплате госпошлины</label>
+      <label class="check-item" data-doc="4" data-correct="yes"><input type="checkbox"> Заявление о государственной регистрации</label>
+      <label class="check-item" data-doc="5" data-correct="yes"><input type="checkbox"> Гарантийное письмо от арендодателя о предоставлении помещения</label>
+      <label class="check-item" data-doc="6" data-correct="no"><input type="checkbox"> Санитарно-эпидемиологическое заключение (СЭЗ) — <i>получают позже, не здесь</i></label>
+      <label class="check-item" data-doc="7" data-correct="yes"><input type="checkbox"> Диплом и сертификат специалиста руководителя (для ИП — свой)</label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="check-docs">Проверить шаг 3</button>
+    </div>
+    <div class="feedback" id="fb3"></div>
+    <div class="note" id="note3" style="display:none">
+      💡 <b>Почему СЭЗ — лишнее:</b> санитарно-эпидемиологическое заключение получают на станции 2, до лицензии, но уже после регистрации юрлица. В пакете регистрации его быть не должно.
+    </div>
+  </section>
+
+  <!-- ИТОГ -->
+  <section class="summary" id="summary" style="display:none">
+    <h2>📋 Итоговый чек-лист</h2>
+    <div class="score-line"><span>Шаг 1. Руководитель соответствует требованиям</span><span id="s1">— /1</span></div>
+    <div class="score-line"><span>Шаг 2. ОПФ выбрана корректно (ИП без фармобразования отсечён)</span><span id="s2">— /4</span></div>
+    <div class="score-line"><span>Шаг 3. Пакет регистрации собран, лишний документ (СЭЗ) вычеркнут</span><span id="s3">— /3</span></div>
+    <div class="score-total"><span>ИТОГО</span><span id="stotal">— /8</span></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="actions" style="margin-top:18px">
+      <button class="btn secondary" id="reset">Пройти заново</button>
+      <button class="btn" id="download">Скачать результат (TXT)</button>
+    </div>
+  </section>
+
+  <div class="note" style="margin-top:20px">
+    <b>Эталонный вывод чек-листа:</b> ИП без фармацевтического образования отсекается на этапе выбора ОПФ. В реальной процедуре это критическая ошибка, ведущая к отказу в лицензии. СЭЗ в пакет регистрации не входит — его получают позже.
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const state = {
+    step1: null,      // 'a'|'b'|'c'
+    step2: {},        // {1:'yes'|'no', ...}
+    step3: {},        // {1:true|false, ...}
+    checked2: false,
+    checked3: false
+  };
+
+  const CORRECT1 = 'b';
+  const CORRECT2 = {1:'yes',2:'no',3:'yes',4:'yes'};
+  const CORRECT3 = {1:true,2:true,3:true,4:true,5:true,6:false,7:true};
+
+  // ---------- ШАГ 1 ----------
+  const opts1 = document.querySelectorAll('#q1-options .opt');
+  const fb1 = document.getElementById('fb1');
+  const flag1 = document.getElementById('flag1');
+
+  opts1.forEach(opt => {
+    opt.addEventListener('click', () => {
+      opts1.forEach(o => o.classList.remove('selected','correct','wrong'));
+      opt.classList.add('selected');
+      const val = opt.dataset.val;
+      state.step1 = val;
+      fb1.className = 'feedback show';
+      flag1.style.display = 'none';
+
+      if(val === CORRECT1){
+        opt.classList.add('correct');
+        fb1.classList.add('ok');
+        fb1.innerHTML = '✅ <b>Верно.</b> Руководитель аптечной организации (или ИП-руководитель) обязан соответствовать лицензионным требованиям: фармобразование + сертификат + стаж.';
+      } else if(val === 'a'){
+        opt.classList.add('wrong');
+        fb1.classList.add('bad');
+        fb1.innerHTML = '❌ <b>Неверно.</b> Опыт в торговле не заменяет фармацевтического образования и сертификата специалиста.';
+      } else {
+        opt.classList.add('wrong');
+        fb1.classList.add('warn');
+        fb1.innerHTML = '⚠️ <b>Частично.</b> Наём заведующего не снимает требований к руководителю юрлица/ИП. Для ИП без фармобразования розничная торговля ЛС недопустима.';
+        flag1.style.display = 'block';
+      }
+      updateSummary();
+    });
+  });
+
+  // ---------- ШАГ 2 ----------
+  const opfRadios = document.querySelectorAll('#opf-body input[type=radio]');
+  opfRadios.forEach(r => {
+    r.addEventListener('change', () => {
+      const name = r.name; // opf1..opf4
+      const row = name.replace('opf','');
+      state.step2[row] = r.value;
+      state.checked2 = false;
+      // сброс подсветки
+      document.querySelectorAll('#opf-body tr').forEach(tr => tr.classList.remove('row-correct','row-wrong'));
+      document.querySelectorAll('#opf-body .verdict-badge').forEach(b => b.remove());
+    });
+  });
+
+  document.getElementById('check-opf').addEventListener('click', () => {
+    const rows = document.querySelectorAll('#opf-body tr');
+    let correctCount = 0;
+    let allAnswered = true;
+
+    rows.forEach(tr => {
+      const id = tr.dataset.row;
+      const correct = tr.dataset.correct;
+      const chosen = state.step2[id];
+      // убрать старые бейджи
+      const old = tr.querySelector('.verdict-badge'); if(old) old.remove();
+
+      if(!chosen){ allAnswered = false; return; }
+
+      const badge = document.createElement('span');
+      badge.className = 'verdict-badge';
+      if(chosen === correct){
+        tr.classList.add('row-correct');
+        badge.classList.add('vb-ok');
+        badge.textContent = 'верно';
+        correctCount++;
+      } else {
+        tr.classList.add('row-wrong');
+        badge.classList.add('vb-bad');
+        badge.textContent = 'ошибка';
+      }
+      // вставить бейдж в первую ячейку
+      tr.children[0].appendChild(document.createElement('br'));
+      tr.children[0].appendChild(badge);
+    });
+
+    const fb2 = document.getElementById('fb2');
+    fb2.className = 'feedback show';
+
+    if(!allAnswered){
+      fb2.classList.add('warn');
+      fb2.innerHTML = '⚠️ Ответьте на все 4 пункта, чтобы получить вердикт.';
+      state.checked2 = false;
+      return;
+    }
+
+    state.checked2 = true;
+    if(correctCount === 4){
+      fb2.classList.add('ok');
+      fb2.innerHTML = '✅ <b>4/4 — отлично!</b> Все ОПФ оценены верно. ИП без фармобразования отсечён.';
+    } else if(correctCount === 3){
+      fb2.classList.add('warn');
+      fb2.innerHTML = '⚠️ <b>3/4.</b> Почти верно. Перепроверьте обоснования по строкам с ошибкой.';
+    } else {
+      fb2.classList.add('bad');
+      fb2.innerHTML = '❌ <b>' + correctCount + '/4.</b> Есть критические ошибки. Повторите лицензионные требования к руководителю и ОПФ.';
+    }
+    updateSummary();
+  });
+
+  // ---------- ШАГ 3 ----------
+  const docItems = document.querySelectorAll('#docs-list .check-item');
+  docItems.forEach(item => {
+    const cb = item.querySelector('input[type=checkbox]');
+    cb.addEventListener('change', () => {
+      const id = item.dataset.doc;
+      state.step3[id] = cb.checked;
+      item.classList.toggle('selected', cb.checked);
+      state.checked3 = false;
+      item.classList.remove('correct','wrong');
+    });
+  });
+
+  document.getElementById('check-docs').addEventListener('click', () => {
+    let correctCount = 0;
+    docItems.forEach(item => {
+      const id = item.dataset.doc;
+      const correct = item.dataset.correct === 'yes';
+      const chosen = !!state.step3[id];
+      item.classList.remove('correct','wrong','selected');
+      if(chosen === correct){
+        item.classList.add('correct');
+        correctCount++;
+      } else {
+        item.classList.add('wrong');
+      }
+    });
+
+    state.checked3 = true;
+    const fb3 = document.getElementById('fb3');
+    const note3 = document.getElementById('note3');
+    fb3.className = 'feedback show';
+    note3.style.display = 'block';
+
+    if(correctCount === 7){
+      fb3.classList.add('ok');
+      fb3.innerHTML = '✅ <b>7/7 — пакет собран верно!</b> СЭЗ исключён из пакета регистрации.';
+    } else if(correctCount === 6){
+      fb3.classList.add('warn');
+      fb3.innerHTML = '⚠️ <b>6/7.</b> Одна ошибка. Проверьте, не отмечен ли лишний пункт (СЭЗ) и все ли нужные документы выбраны.';
+    } else {
+      fb3.classList.add('bad');
+      fb3.innerHTML = '❌ <b>' + correctCount + '/7.</b> Пакет собран с ошибками. Помните: СЭЗ получают позже, на станции 2, и в пакет регистрации он не входит.';
+    }
+    updateSummary();
+  });
+
+  // ---------- ИТОГ ----------
+  function calcScores(){
+    let s1 = (state.step1 === CORRECT1) ? 1 : 0;
+    let s2 = 0;
+    if(state.checked2){
+      for(const k in CORRECT2){
+        if(state.step2[k] === CORRECT2[k]) s2++;
+      }
+    }
+    let s3 = 0;
+    if(state.checked3){
+      for(const k in CORRECT3){
+        const chosen = !!state.step3[k];
+        if(chosen === CORRECT3[k]) s3++;
+      }
+    }
+    return {s1,s2,s3,total:s1+s2+s3, max:8};
+  }
+
+  function updateSummary(){
+    const sc = calcScores();
+    // показываем итог, если хотя бы один шаг проверен/отвечен
+    const answeredAny = state.step1 !== null || state.checked2 || state.checked3;
+    document.getElementById('summary').style.display = answeredAny ? 'block' : 'none';
+    if(!answeredAny) return;
+
+    document.getElementById('s1').textContent = sc.s1 + ' /1';
+    document.getElementById('s2').textContent = sc.s2 + ' /4';
+    document.getElementById('s3').textContent = sc.s3 + ' /3';
+    document.getElementById('stotal').textContent = sc.total + ' /8';
+
+    const v = document.getElementById('verdict');
+    v.className = 'verdict';
+    if(sc.total >= 7){
+      v.classList.add('pass');
+      v.innerHTML = '✅ <b>Пакет регистрации готов. Переход к станции 2.</b>';
+    } else if(sc.total >= 4){
+      v.classList.add('mid');
+      v.innerHTML = '⚠️ <b>Допущено с замечаниями:</b> проверьте обоснования и пакет документов.';
+    } else {
+      v.classList.add('fail');
+      v.innerHTML = '⛔ <b>Не допущено:</b> критическая ошибка в выборе ОПФ или пакете документов.';
+    }
+  }
+
+  // ---------- СБРОС ----------
+  document.getElementById('reset').addEventListener('click', () => {
+    state.step1 = null; state.step2 = {}; state.step3 = {};
+    state.checked2 = false; state.checked3 = false;
+
+    // шаг 1
+    opts1.forEach(o => o.classList.remove('selected','correct','wrong'));
+    document.querySelectorAll('input[name=q1]').forEach(r => r.checked = false);
+    fb1.className = 'feedback'; fb1.innerHTML = '';
+    flag1.style.display = 'none';
+
+    // шаг 2
+    document.querySelectorAll('#opf-body input[type=radio]').forEach(r => r.checked = false);
+    document.querySelectorAll('#opf-body tr').forEach(tr => {
+      tr.classList.remove('row-correct','row-wrong');
+      const b = tr.querySelector('.verdict-badge'); if(b) b.remove();
+    });
+    const fb2 = document.getElementById('fb2'); fb2.className = 'feedback'; fb2.innerHTML = '';
+
+    // шаг 3
+    docItems.forEach(it => {
+      it.classList.remove('selected','correct','wrong');
+      it.querySelector('input').checked = false;
+    });
+    const fb3 = document.getElementById('fb3'); fb3.className = 'feedback'; fb3.innerHTML = '';
+    document.getElementById('note3').style.display = 'none';
+
+    document.getElementById('summary').style.display = 'none';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  // ---------- СКАЧАТЬ ----------
+  document.getElementById('download').addEventListener('click', () => {
+    const sc = calcScores();
+    const verdictText = sc.total >= 7 ? 'Пакет регистрации готов. Переход к станции 2.'
+                      : sc.total >= 4 ? 'Допущено с замечаниями.'
+                      : 'Не допущено: критическая ошибка.';
+    const lines = [
+      'ЧЕК-ЛИСТ ВЫБОРА ОПФ АПТЕКИ — СТАНЦИЯ 1',
+      '==========================================',
+      'Дата: ' + new Date().toLocaleString('ru-RU'),
+      '',
+      'ШАГ 1. Руководитель соответствует требованиям: ' + sc.s1 + '/1',
+      'ШАГ 2. Вердикты по ОПФ: ' + sc.s2 + '/4',
+      'ШАГ 3. Пакет регистрации: ' + sc.s3 + '/7',
+      '',
+      'ИТОГО: ' + sc.total + '/8',
+      'ВЕРДИКТ: ' + verdictText,
+      '',
+      'Ключевой вывод: ИП без фармобразования отсекается на этапе выбора ОПФ.',
+      'СЭЗ в пакет регистрации не входит — получают позже (станция 2).'
+    ];
+    const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'checklist_opf_result.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>
