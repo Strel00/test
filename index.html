@@ -181,152 +181,154 @@
 </main>
 
 <script>
-const stamps={1:false,2:false,3:false,4:false,5:false};
-let currentStage=0, collected=0, maxReached=0;
+document.addEventListener('DOMContentLoaded', function() {
+  const stamps={1:false,2:false,3:false,4:false,5:false};
+  let currentStage=0, collected=0, maxReached=0;
 
-const quiz1Data=[
- {q:"1. Образование, характерное для всех шейных позвонков:",opts:["раздвоенный остистый отросток","отверстие в поперечных отростках","сонная борозда","овальное отверстие"],a:1},
- {q:"2. Форма позвоночного отверстия шейных позвонков — треугольная?",opts:["да","нет"],a:0},
- {q:"3. Остистый отросток C7 раздвоен?",opts:["да","нет"],a:1},
- {q:"4. Что проходит в отверстии поперечного отростка C6?",opts:["позвоночная артерия","спинномозговой нерв","сонная артерия","вена"],a:0},
- {q:"5. Сколько шейных позвонков у человека?",opts:["5","7","12","5–6"],a:1}
-];
-const atlasItems=[{id:"a1",lat:"arcus anterior"},{id:"a2",lat:"tuberculum anterius"},{id:"a3",lat:"massa lateralis"},{id:"a4",lat:"arcus posterior"},{id:"a5",lat:"tuberculum posterius"},{id:"a6",lat:"fovea dentis"}];
-const atlasOrder=["a1","a2","a3","a4","a5","a6"];
-const quiz4Data=[
- {q:"Позвоночная артерия входит в канал поперечных отростков на уровне:",opts:["C1","C3","C6","C7"],a:2},
- {q:"Борозда спинномозгового нерва лежит на:",opts:["теле позвонка","поперечном отростке","остистом отростке","дуге"],a:1},
- {q:"Выход позвоночной артерии из канала — на уровне:",opts:["C1","C2","C6","C7"],a:0},
- {q:"Отверстие поперечного отростка C7 в норме содержит:",opts:["позвоночную вену (не артерию)","позвоночную артерию","спинномозговой нерв","ничего"],a:0}
-];
+  const quiz1Data=[
+   {q:"1. Образование, характерное для всех шейных позвонков:",opts:["раздвоенный остистый отросток","отверстие в поперечных отростках","сонная борозда","овальное отверстие"],a:1},
+   {q:"2. Форма позвоночного отверстия шейных позвонков — треугольная?",opts:["да","нет"],a:0},
+   {q:"3. Остистый отросток C7 раздвоен?",opts:["да","нет"],a:1},
+   {q:"4. Что проходит в отверстии поперечного отростка C6?",opts:["позвоночная артерия","спинномозговой нерв","сонная артерия","вена"],a:0},
+   {q:"5. Сколько шейных позвонков у человека?",opts:["5","7","12","5–6"],a:1}
+  ];
+  const atlasItems=[{id:"a1",lat:"arcus anterior"},{id:"a2",lat:"tuberculum anterius"},{id:"a3",lat:"massa lateralis"},{id:"a4",lat:"arcus posterior"},{id:"a5",lat:"tuberculum posterius"},{id:"a6",lat:"fovea dentis"}];
+  const atlasOrder=["a1","a2","a3","a4","a5","a6"];
+  const quiz4Data=[
+   {q:"Позвоночная артерия входит в канал поперечных отростков на уровне:",opts:["C1","C3","C6","C7"],a:2},
+   {q:"Борозда спинномозгового нерва лежит на:",opts:["теле позвонка","поперечном отростке","остистом отростке","дуге"],a:1},
+   {q:"Выход позвоночной артерии из канала — на уровне:",opts:["C1","C2","C6","C7"],a:0},
+   {q:"Отверстие поперечного отростка C7 в норме содержит:",opts:["позвоночную вену (не артерию)","позвоночную артерию","спинномозговой нерв","ничего"],a:0}
+  ];
 
-function renderProgress(){
-  const p=document.getElementById('progress'); p.innerHTML='';
-  for(let i=0;i<=5;i++){
-    const d=document.createElement('div'); d.className='pip';
-    if(i<currentStage) d.classList.add('done');
-    if(i===currentStage) d.classList.add('active');
-    if(i>maxReached) d.classList.add('locked');
-    d.textContent=i;
-    d.onclick=()=>{ if(i<=maxReached) goTo(i); };
-    p.appendChild(d);
-  }
-}
-function renderQuiz(id,data,name){
-  document.getElementById(id).innerHTML=data.map((it,qi)=>`
-    <div class="q"><p>${it.q}</p>
-    ${it.opts.map((o,oi)=>`<label class="opt"><input type="radio" name="${name}_${qi}" value="${oi}"> ${o}</label>`).join('')}
-    </div>`).join('');
-}
-function renderAtlas(){
-  const chips=document.getElementById('atlasChips'), slots=document.getElementById('atlasSlots');
-  chips.innerHTML=''; slots.innerHTML='';
-  [...atlasItems].sort(()=>Math.random()-0.5).forEach(it=>{
-    const el=document.createElement('div');
-    el.className='chip'; el.draggable=true; el.dataset.id=it.id; el.textContent=it.lat;
-    el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',it.id));
-    chips.appendChild(el);
-  });
-  for(let i=0;i<atlasOrder.length;i++){
-    const s=document.createElement('div'); s.className='slot'; s.textContent=`${i+1}. ...`;
-    s.addEventListener('dragover',e=>{e.preventDefault()});
-    s.addEventListener('drop',e=>{
-      if(s.dataset.locked) return;
-      e.preventDefault();
-      const id=e.dataTransfer.getData('text/plain');
-      const item=atlasItems.find(x=>x.id===id); if(!item) return;
-      s.textContent=`${i+1}. ${item.lat}`; s.classList.add('filled'); s.dataset.val=id;
+  window.renderProgress=function(){
+    const p=document.getElementById('progress'); p.innerHTML='';
+    for(let i=0;i<=5;i++){
+      const d=document.createElement('div'); d.className='pip';
+      if(i<currentStage) d.classList.add('done');
+      if(i===currentStage) d.classList.add('active');
+      if(i>maxReached) d.classList.add('locked');
+      d.textContent=i;
+      d.onclick=()=>{ if(i<=maxReached) window.goTo(i); };
+      p.appendChild(d);
+    }
+  };
+  window.renderQuiz=function(id,data,name){
+    document.getElementById(id).innerHTML=data.map((it,qi)=>`
+      <div class="q"><p>${it.q}</p>
+      ${it.opts.map((o,oi)=>`<label class="opt"><input type="radio" name="${name}_${qi}" value="${oi}"> ${o}</label>`).join('')}
+      </div>`).join('');
+  };
+  window.renderAtlas=function(){
+    const chips=document.getElementById('atlasChips'), slots=document.getElementById('atlasSlots');
+    chips.innerHTML=''; slots.innerHTML='';
+    [...atlasItems].sort(()=>Math.random()-0.5).forEach(it=>{
+      const el=document.createElement('div');
+      el.className='chip'; el.draggable=true; el.dataset.id=it.id; el.textContent=it.lat;
+      el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',it.id));
+      chips.appendChild(el);
     });
-    slots.appendChild(s);
-  }
-}
-function startStage(n){
-  if(n===1 && (!document.getElementById('teamName').value.trim()||!document.getElementById('captain').value.trim())){
-    const fb=document.getElementById('fb0'); fb.className='feedback bad'; fb.textContent='Заполните название и капитана.'; return;
-  }
-  if(n>maxReached) maxReached=n;
-  goTo(n);
-}
-function goTo(n){
-  if(n>maxReached) return;
-  currentStage=n;
-  document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',+s.dataset.stage===n));
-  renderProgress(); applyLockState(); window.scrollTo({top:0,behavior:'smooth'});
-}
-function lockStage(no){
-  const sec=document.querySelector(`.stage[data-stage="${no}"]`); if(!sec) return;
-  sec.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
-  sec.querySelectorAll('.btn:not(.ghost):not(.btn-next)').forEach(b=>b.style.display='none');
-  sec.querySelectorAll('.chip').forEach(c=>{c.draggable=false});
-  sec.querySelectorAll('.slot').forEach(s=>{s.dataset.locked='1'});
-  const tag=sec.querySelector('.review-tag'); if(tag){tag.classList.add('show');tag.textContent='👁 Просмотр — изменения заблокированы.';}
-}
-function applyLockState(){ for(const no in stamps){ if(stamps[no]) lockStage(no); } }
-function markStamp(id,text){ document.getElementById(id).innerHTML=`<span class="stamp">🔑 ${text}</span>`; }
-function grant(no,stampId,next){
-  if(!stamps[no]){stamps[no]=true;collected++;}
-  markStamp(stampId,'Этап '+no+' пройден'); lockStage(no);
-  const sec=document.querySelector(`.stage[data-stage="${no}"]`);
-  const nav=sec.querySelector('.nav-row');
-  if(nav && !nav.querySelector('.btn-next')){
-    const b=document.createElement('button'); b.className='btn btn-next'; b.textContent='Далее →';
-    b.onclick=()=>goTo(next); nav.appendChild(b);
-  }
-  if(next>maxReached) maxReached=next;
-  setTimeout(()=>goTo(next),900);
-}
-function norm(v){return (v||'').toLowerCase().replace(/\s/g,'');}
-function radioCorrect(name,data){let c=0;data.forEach((it,qi)=>{const s=document.querySelector(`input[name="${name}_${qi}"]:checked`);if(s&&+s.value===it.a)c++;});return c;}
+    for(let i=0;i<atlasOrder.length;i++){
+      const s=document.createElement('div'); s.className='slot'; s.textContent=`${i+1}. ...`;
+      s.addEventListener('dragover',e=>{e.preventDefault()});
+      s.addEventListener('drop',e=>{
+        if(s.dataset.locked) return;
+        e.preventDefault();
+        const id=e.dataTransfer.getData('text/plain');
+        const item=atlasItems.find(x=>x.id===id); if(!item) return;
+        s.textContent=`${i+1}. ${item.lat}`; s.classList.add('filled'); s.dataset.val=id;
+      });
+      slots.appendChild(s);
+    }
+  };
+  window.startStage=function(n){
+    if(n===1 && (!document.getElementById('teamName').value.trim()||!document.getElementById('captain').value.trim())){
+      const fb=document.getElementById('fb0'); fb.className='feedback bad'; fb.textContent='Заполните название и капитана.'; return;
+    }
+    if(n>maxReached) maxReached=n;
+    window.goTo(n);
+  };
+  window.goTo=function(n){
+    if(n>maxReached) return;
+    currentStage=n;
+    document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',+s.dataset.stage===n));
+    window.renderProgress(); window.applyLockState(); window.scrollTo({top:0,behavior:'smooth'});
+  };
+  window.lockStage=function(no){
+    const sec=document.querySelector(`.stage[data-stage="${no}"]`); if(!sec) return;
+    sec.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
+    sec.querySelectorAll('.btn:not(.ghost):not(.btn-next)').forEach(b=>b.style.display='none');
+    sec.querySelectorAll('.chip').forEach(c=>{c.draggable=false});
+    sec.querySelectorAll('.slot').forEach(s=>{s.dataset.locked='1'});
+    const tag=sec.querySelector('.review-tag'); if(tag){tag.classList.add('show');tag.textContent='👁 Просмотр — изменения заблокированы.';}
+  };
+  window.applyLockState=function(){ for(const no in stamps){ if(stamps[no]) window.lockStage(no); } };
+  window.markStamp=function(id,text){ document.getElementById(id).innerHTML=`<span class="stamp">🔑 ${text}</span>`; };
+  window.grant=function(no,stampId,next){
+    if(!stamps[no]){stamps[no]=true;collected++;}
+    window.markStamp(stampId,'Этап '+no+' пройден'); window.lockStage(no);
+    const sec=document.querySelector(`.stage[data-stage="${no}"]`);
+    const nav=sec.querySelector('.nav-row');
+    if(nav && !nav.querySelector('.btn-next')){
+      const b=document.createElement('button'); b.className='btn btn-next'; b.textContent='Далее →';
+      b.onclick=()=>window.goTo(next); nav.appendChild(b);
+    }
+    if(next>maxReached) maxReached=next;
+    setTimeout(()=>window.goTo(next),900);
+  };
+  window.norm=function(v){return (v||'').toLowerCase().replace(/\s/g,'');};
+  window.radioCorrect=function(name,data){let c=0;data.forEach((it,qi)=>{const s=document.querySelector(`input[name="${name}_${qi}"]:checked`);if(s&&+s.value===it.a)c++;});return c;};
 
-function checkStage1(){
-  const c=radioCorrect('q1',quiz1Data), fb=document.getElementById('fb1');
-  if(c>=4){fb.className='feedback ok';fb.textContent=`Тест: ${c}/5. Печать этапа 1!`;grant(1,'stamp1',2);}
-  else{fb.className='feedback bad';fb.textContent=`Тест: ${c}/5. Нужно 4/5.`;}
-}
-function checkStage2(){
-  const slots=[...document.getElementById('atlasSlots').children]; let placed=0,right=0;
-  slots.forEach((s,i)=>{if(s.dataset.val){placed++;if(s.dataset.val===atlasOrder[i])right++;}});
-  const d=document.getElementById('s2a').value.toLowerCase();
-  const dOk=/apex/.test(d)&&/(fovea|fac)/.test(d)&&d.split(',').length>=3;
-  const e=document.getElementById('s2b').value.trim().length>15;
-  const s5=document.getElementById('s2c').value.split('\n').filter(l=>l.trim()).length>=5;
-  const fb=document.getElementById('fb2');
-  if(placed===6&&right>=5&&dOk&&e&&s5){fb.className='feedback ok';fb.textContent=`Зачёт: атлант ${right}/6. Печать этапа 2!`;grant(2,'stamp2',3);}
-  else{fb.className='feedback bad';fb.textContent=`Собрано ${placed}/6, по порядку ${right}/6. Проверьте структуры зуба, объяснение и 5 структур.`;}
-}
-function revealStage2(){
-  const slots=[...document.getElementById('atlasSlots').children];
-  atlasOrder.forEach((id,i)=>{const it=atlasItems.find(x=>x.id===id);slots[i].textContent=`${i+1}. ${it.lat}`;slots[i].dataset.val=id;slots[i].classList.add('filled');});
-  document.getElementById('s2a').value='apex, fovea anterior, fovea posterior';
-}
-function checkStage3(){
-  const a=norm(document.getElementById('s3a').value),b=norm(document.getElementById('s3b').value),c=norm(document.getElementById('s3c').value);
-  const fb=document.getElementById('fb3');
-  if((a==='6'||a==='c6')&&(b==='7'||b==='c7')&&(c==='7'||c==='c7')){fb.className='feedback ok';fb.textContent='C6, C7, C7. Печать этапа 3!';grant(3,'stamp3',4);}
-  else{fb.className='feedback bad';fb.textContent='Зад.1 — C6; зад.2 — C7; перешеек — C7.';}
-}
-function checkStage4(){
-  const a=document.getElementById('s4a').value.toLowerCase(),b=document.getElementById('s4b').value.toLowerCase(),c=document.getElementById('s4c').value.trim();
-  let ok=0; if(/c6/.test(a)&&/c1/.test(a))ok++; if(/c6/.test(b)||/c7/.test(b)||/шейн/.test(b))ok++; if(c.length>20)ok++;
-  const qc=radioCorrect('q4',quiz4Data); if(qc>=3)ok++;
-  const fb=document.getElementById('fb4');
-  if(ok>=3){fb.className='feedback ok';fb.textContent=`${ok}/4 (тест ${qc}/4). Печать этапа 4!`;grant(4,'stamp4',5);}
-  else{fb.className='feedback bad';fb.textContent=`${ok}/4 (тест ${qc}/4). Нужно 3/4.`;}
-}
-function checkFinal(){
-  const b1=document.getElementById('b1').value.trim(),b2=document.getElementById('b2').value.trim(),b3=document.getElementById('b3').value.trim();
-  const l1=b1.split(/[.;\n]/).filter(x=>x.trim().length>3).length>=3;
-  const l2=/c6/.test(b2.toLowerCase())&&/бугор|сонн/.test(b2.toLowerCase())&&b2.length>15;
-  const l3=/вен/.test(b3.toLowerCase())&&/c7/.test(b3.toLowerCase())&&b3.length>15;
-  const ok=[l1,l2,l3].filter(Boolean).length, fb=document.getElementById('fb5');
-  if(ok===3){fb.className='feedback ok';fb.textContent='Билет: 3/3. Зачтено!';grant(5,'stamp5',6);}
-  else{fb.className='feedback bad';fb.textContent=`Билет: ${ok}/3. Нужно 3/3.`;}
-}
+  window.checkStage1=function(){
+    const c=window.radioCorrect('q1',quiz1Data), fb=document.getElementById('fb1');
+    if(c>=4){fb.className='feedback ok';fb.textContent=`Тест: ${c}/5. Печать этапа 1!`;window.grant(1,'stamp1',2);}
+    else{fb.className='feedback bad';fb.textContent=`Тест: ${c}/5. Нужно 4/5.`;}
+  };
+  window.checkStage2=function(){
+    const slots=[...document.getElementById('atlasSlots').children]; let placed=0,right=0;
+    slots.forEach((s,i)=>{if(s.dataset.val){placed++;if(s.dataset.val===atlasOrder[i])right++;}});
+    const d=document.getElementById('s2a').value.toLowerCase();
+    const dOk=/apex/.test(d)&&/(fovea|fac)/.test(d)&&d.split(',').length>=3;
+    const e=document.getElementById('s2b').value.trim().length>15;
+    const s5=document.getElementById('s2c').value.split('\n').filter(l=>l.trim()).length>=5;
+    const fb=document.getElementById('fb2');
+    if(placed===6&&right>=5&&dOk&&e&&s5){fb.className='feedback ok';fb.textContent=`Зачёт: атлант ${right}/6. Печать этапа 2!`;window.grant(2,'stamp2',3);}
+    else{fb.className='feedback bad';fb.textContent=`Собрано ${placed}/6, по порядку ${right}/6. Проверьте структуры зуба, объяснение и 5 структур.`;}
+  };
+  window.revealStage2=function(){
+    const slots=[...document.getElementById('atlasSlots').children];
+    atlasOrder.forEach((id,i)=>{const it=atlasItems.find(x=>x.id===id);slots[i].textContent=`${i+1}. ${it.lat}`;slots[i].dataset.val=id;slots[i].classList.add('filled');});
+    document.getElementById('s2a').value='apex, fovea anterior, fovea posterior';
+  };
+  window.checkStage3=function(){
+    const a=window.norm(document.getElementById('s3a').value),b=window.norm(document.getElementById('s3b').value),c=window.norm(document.getElementById('s3c').value);
+    const fb=document.getElementById('fb3');
+    if((a==='6'||a==='c6')&&(b==='7'||b==='c7')&&(c==='7'||c==='c7')){fb.className='feedback ok';fb.textContent='C6, C7, C7. Печать этапа 3!';window.grant(3,'stamp3',4);}
+    else{fb.className='feedback bad';fb.textContent='Зад.1 — C6; зад.2 — C7; перешеек — C7.';}
+  };
+  window.checkStage4=function(){
+    const a=document.getElementById('s4a').value.toLowerCase(),b=document.getElementById('s4b').value.toLowerCase(),c=document.getElementById('s4c').value.trim();
+    let ok=0; if(/c6/.test(a)&&/c1/.test(a))ok++; if(/c6/.test(b)||/c7/.test(b)||/шейн/.test(b))ok++; if(c.length>20)ok++;
+    const qc=window.radioCorrect('q4',quiz4Data); if(qc>=3)ok++;
+    const fb=document.getElementById('fb4');
+    if(ok>=3){fb.className='feedback ok';fb.textContent=`${ok}/4 (тест ${qc}/4). Печать этапа 4!`;window.grant(4,'stamp4',5);}
+    else{fb.className='feedback bad';fb.textContent=`${ok}/4 (тест ${qc}/4). Нужно 3/4.`;}
+  };
+  window.checkFinal=function(){
+    const b1=document.getElementById('b1').value.trim(),b2=document.getElementById('b2').value.trim(),b3=document.getElementById('b3').value.trim();
+    const l1=b1.split(/[.;\n]/).filter(x=>x.trim().length>3).length>=3;
+    const l2=/c6/.test(b2.toLowerCase())&&/бугор|сонн/.test(b2.toLowerCase())&&b2.length>15;
+    const l3=/вен/.test(b3.toLowerCase())&&/c7/.test(b3.toLowerCase())&&b3.length>15;
+    const ok=[l1,l2,l3].filter(Boolean).length, fb=document.getElementById('fb5');
+    if(ok===3){fb.className='feedback ok';fb.textContent='Билет: 3/3. Зачтено!';window.grant(5,'stamp5',6);}
+    else{fb.className='feedback bad';fb.textContent=`Билет: ${ok}/3. Нужно 3/3.`;}
+  };
 
-renderProgress();
-renderQuiz('quiz1',quiz1Data,'q1');
-renderQuiz('quiz4',quiz4Data,'q4');
-renderAtlas();
+  window.renderProgress();
+  window.renderQuiz('quiz1',quiz1Data,'q1');
+  window.renderQuiz('quiz4',quiz4Data,'q4');
+  window.renderAtlas();
+});
 </script>
 </body>
 </html>
